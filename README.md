@@ -1,310 +1,274 @@
-# LogiTrack API
+<div align="center">
 
-## 1. Nom du projet
+# 📦 LogiTrack API
+### Enterprise Logistics & Supply Chain Order Management System
 
-**Nom du projet :** LogiTrack API – Système de Gestion des Commandes Logistiques
+[![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Hibernate](https://img.shields.io/badge/Hibernate-JPA-59666C?style=for-the-badge&logo=hibernate&logoColor=white)](https://hibernate.org/)
+[![Maven](https://img.shields.io/badge/Maven-Build-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)](https://maven.apache.org/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
----
+<p align="center">
+  A high-throughput, modular RESTful backend engineered to centralize inventory, streamline customer orders, and provide real-time supply chain analytics with stateless JWT authentication.
+</p>
 
-# 2. Présentation du projet
+[Key Features](#-key-features) • [System Architecture](#-system-architecture) • [Data Model](#-data-model) • [API Documentation](#-api-documentation) • [Getting Started](#-getting-started) • [Author](#-author)
 
-LogiTrack API est une API REST développée avec Spring Boot permettant de gérer les clients, les produits et les commandes d'une entreprise logistique. Elle s'adresse aux entreprises souhaitant centraliser la gestion de leurs opérations de vente et de stockage. Son objectif principal est de fournir une solution backend simple, organisée et performante pour suivre les commandes, gérer les stocks et faciliter l'accès aux données via des endpoints REST.
-
----
-
-# 3. Problématique
-
-Le problème identifié est que la gestion des commandes et des stocks peut devenir complexe lorsque les informations des clients, des produits et des commandes sont dispersées dans plusieurs outils.
-
-La solution proposée permet de centraliser la gestion logistique grâce à une API REST offrant des fonctionnalités de création, consultation, suppression et recherche avancée des données.
-
----
-
-# 4. Fonctionnalités principales
-
-- Gérer les clients (ajouter, consulter, lister et supprimer).
-- Gérer les produits disponibles dans l'entrepôt.
-- Créer et consulter les commandes.
-- Ajouter des produits aux commandes.
-- Modifier le statut des commandes.
-- Rechercher les commandes par client.
-- Rechercher les produits par catégorie.
-- Rechercher les produits selon leur prix.
-- Afficher les produits avec un stock faible.
-- Calculer le nombre total de commandes.
-- Identifier le produit le plus commandé.
+</div>
 
 ---
 
-# 5. Technologies utilisées
+## 📌 Executive Summary
 
-| Technologie | Utilisation dans le projet |
-|-------------|----------------------------|
-| Java 21 | Développement de l'application backend |
-| Spring Boot | Création de l'API REST |
-| Spring Web | Création des contrôleurs REST |
-| Spring Data JPA | Gestion de la persistance des données |
-| Hibernate | Mapping Objet-Relationnel |
-| MySQL | Stockage des données |
-| Maven | Gestion des dépendances |
-| Postman | Test des endpoints API |
-| Git & GitHub | Gestion du code source |
+Modern logistics organizations manage high-frequency inventory movements across distributed warehouses. Disconnected spreadsheets and legacy tools introduce inventory drift, delayed order processing, and tracking blind spots.
 
-Nous avons utilisé **Spring Boot** pour développer l'architecture backend de l'application.
-
-Nous avons utilisé **Spring Web** pour créer les différents endpoints REST.
-
-Nous avons utilisé **Spring Data JPA** afin de simplifier l'accès aux données et gérer les relations entre les entités.
-
-Nous avons utilisé **MySQL** comme système de gestion de base de données.
+**LogiTrack API** is a production-ready backend built with **Spring Boot 3.4** and **Java 21**. It orchestrates the full lifecycle of logistics operations: from customer account management and warehouse catalog indexing to multi-item order fulfillment and real-time inventory threshold alerts.
 
 ---
 
-# 6. Installation et lancement
+## ✨ Key Features
 
-## 6.1 Prérequis
-
-Pour utiliser ce projet, vous devez disposer de :
-
-- Java 17 ou 21
-- Maven
-- MySQL
-- Postman
-- Git
-- IntelliJ IDEA ou Visual Studio Code
+- 🔐 **Stateless Security & RBAC:** Complete authentication flow leveraging Spring Security and JSON Web Tokens (JWT) with encrypted password storage.
+- 📦 **Inventory Intelligence:** Dynamic stock tracking, low-stock threshold alerts (`/low-stock`), and top-selling product analytics (`/top-product`).
+- 🛒 **Multi-Item Order Processing:** Transactional order lifecycle handling (`PENDING`, `IN_PROGRESS`, `DELIVERED`, `CANCELLED`) with relational line-item management.
+- ⚡ **Optimized Data Queries:** High-performance derived queries and custom JPQL searches for customer order histories, category filtering, and status aggregations.
+- 🛡️ **DTO & Validation Layer:** Clear boundary separation between domain models and API contracts, enforcing strict data validation.
 
 ---
 
-## 6.2 Cloner le dépôt
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    Client["Client / Frontend / Postman"]
+    
+    subgraph Security ["Security Filter Chain"]
+        JWTFilter["JwtAuthenticationFilter"]
+        SecurityConfig["Spring Security Config"]
+    end
+    
+    subgraph Controllers ["REST Controller Layer"]
+        AuthCtrl["AuthController (/auth)"]
+        ClientCtrl["ClientController (/api/clients)"]
+        OrderCtrl["CommandeController (/api/commande)"]
+        ProductCtrl["ProduitController (/api/products)"]
+    end
+
+    subgraph Service ["Service & Business Logic"]
+        AuthService["AuthService"]
+        ClientService["ClientService"]
+        OrderService["CommandeService"]
+        ProductService["ProduitService"]
+    end
+
+    subgraph Persistence ["Data Access Layer"]
+        Repo["Spring Data JPA Repositories"]
+        Hibernate["Hibernate ORM"]
+    end
+
+    Database[("MySQL / H2 Database")]
+
+    Client -->|HTTPS + Bearer Token| JWTFilter
+    JWTFilter --> SecurityConfig
+    SecurityConfig --> Controllers
+    Controllers --> Service
+    Service --> Persistence
+    Persistence --> Database
+```
+
+---
+
+## 🗄️ Data Model
+
+The domain architecture links customer profiles to multi-item purchase orders via composite line-item associations:
+
+```mermaid
+erDiagram
+    USER {
+        Long id PK
+        string username
+        string email
+        string password
+        string role
+    }
+
+    CLIENT {
+        Long id PK
+        string nom
+        string email
+        string telephone
+        string adresse
+    }
+
+    COMMANDE {
+        Long id PK
+        date dateCommande
+        string statut
+        double montantTotal
+        Long clientId FK
+    }
+
+    PRODUIT {
+        Long id PK
+        string nom
+        string categorie
+        double prix
+        int quantiteStock
+    }
+
+    LIGNE_COMMANDE {
+        Long id PK
+        int quantite
+        double prixUnitaire
+        Long commandeId FK
+        Long produitId FK
+    }
+
+    CLIENT ||--o{ COMMANDE : "places"
+    COMMANDE ||--|{ LIGNE_COMMANDE : "contains"
+    PRODUIT ||--o{ LIGNE_COMMANDE : "referenced in"
+```
+
+---
+
+## 📡 API Reference
+
+Base URL: `http://localhost:8080`
+
+### 🔑 Authentication (`/auth`)
+
+| Method | Endpoint | Description | Auth Required |
+|:---|:---|:---|:---:|
+| `POST` | `/auth/register` | Register a new user account | ❌ Public |
+| `POST` | `/auth/login` | Authenticate user and receive JWT Bearer token | ❌ Public |
+
+### 👥 Client Management (`/api/clients`)
+
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| `GET` | `/api/clients` | Retrieve all clients |
+| `GET` | `/api/clients/{id}` | Get client details by ID |
+| `GET` | `/api/clients/email/{email}` | Find client by email address |
+| `GET` | `/api/clients/search?query=` | Search clients by name/keyword |
+| `GET` | `/api/clients/count` | Total count of registered clients |
+| `POST` | `/api/clients` | Create a new client profile |
+| `PUT` | `/api/clients/{id}` | Update existing client details |
+| `DELETE` | `/api/clients/{id}` | Remove a client record |
+
+### 📦 Products & Warehouse Inventory (`/api/products`)
+
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| `GET` | `/api/products` | Retrieve all inventory products |
+| `GET` | `/api/products/{id}` | Get product details by ID |
+| `GET` | `/api/products/category/{cat}` | Filter products by category |
+| `GET` | `/api/products/prix/{prix}` | Filter products by max price threshold |
+| `GET` | `/api/products/low-stock` | **Alert:** Get products with critical stock levels |
+| `GET` | `/api/products/top-product` | **Analytics:** Identify the most ordered product |
+| `GET` | `/api/products/count` | Total number of catalog products |
+| `POST` | `/api/products` | Create a new inventory item |
+| `PUT` | `/api/products/{id}` | Update product information/stock |
+| `DELETE` | `/api/products/{id}` | Delete a product from catalog |
+
+### 🛒 Order Fulfillment (`/api/commande`)
+
+| Method | Endpoint | Description |
+|:---|:---|:---|
+| `GET` | `/api/commande` | List all system orders |
+| `GET` | `/api/commande/{id}` | Retrieve order details with line items |
+| `GET` | `/api/commande/client/{clientId}` | Get complete order history for a client |
+| `GET` | `/api/commande/status/{statut}` | Filter orders by status (`PENDING`, `DELIVERED`...) |
+| `GET` | `/api/commande/recent` | List latest orders |
+| `GET` | `/api/commande/count` | Total count of all orders |
+| `GET` | `/api/commande/count/{statut}` | Count orders by specific status |
+| `POST` | `/api/commande` | Initialize a new order |
+| `POST` | `/api/commande/{id}/products` | Add products and quantities to an order |
+| `PUT` | `/api/commande/{id}/status` | Update fulfillment state of an order |
+| `DELETE` | `/api/commande/{id}` | Cancel/delete an order |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Ensure you have the following installed:
+- **Java Development Kit (JDK) 21**
+- **Apache Maven 3.8+**
+- **MySQL Server 8.0+**
+- **Git**
+
+### Installation Steps
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Rida1019-taki/logitrack-api.git
+   cd logitrack-api
+   ```
+
+2. **Configure Database Connection:**
+   Update your database credentials in `src/main/resources/application.properties`:
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/logitrack?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+   spring.datasource.username=root
+   spring.datasource.password=YOUR_MYSQL_PASSWORD
+
+   spring.jpa.hibernate.ddl-auto=update
+   spring.jpa.show-sql=true
+   spring.jpa.properties.hibernate.format_sql=true
+
+   # JWT Secret (Base64-encoded)
+   app.jwt.secret=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+   app.jwt.expiration-ms=86400000
+   ```
+
+3. **Build the application:**
+   ```bash
+   mvn clean install
+   ```
+
+4. **Launch the server:**
+   ```bash
+   mvn spring-boot:run
+   ```
+
+The service will start on `http://localhost:8080`.
+
+---
+
+## 🧪 Testing the API
+
+Import the collection into **Postman** or test using `curl`:
 
 ```bash
-git clone https://github.com/VOTRE_COMPTE/logitrack-api.git
+# 1. Register a user
+curl -X POST http://localhost:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","email":"admin@logitrack.com","password":"securepassword123","role":"ROLE_ADMIN"}'
+
+# 2. Authenticate
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"securepassword123"}'
 ```
 
 ---
 
-## 6.3 Ouvrir le dossier
+## 👨‍💻 Author
 
-```bash
-cd logitrack-api
-```
+**Rida Taki**  
+*Full Stack & Mobile Developer | Java, Spring Boot, React, Flutter*
 
----
-
-## 6.4 Installer les dépendances
-
-```bash
-mvn clean install
-```
+- 🌐 **Portfolio:** [www.ridataki.dev](https://www.ridataki.dev/)
+- 💼 **LinkedIn:** [linkedin.com/in/rida-taki-bb44a8350](https://www.linkedin.com/in/rida-taki-bb44a8350)
+- 🐙 **GitHub:** [@Rida1019-taki](https://github.com/Rida1019-taki)
+- ✉️ **Email:** [takirida72@gmail.com](mailto:takirida72@gmail.com)
 
 ---
 
-## 6.5 Variables d'environnement
-
-Configurer le fichier `application.properties` :
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/logitrack
-spring.datasource.username=root
-spring.datasource.password=password
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-```
-
----
-
-## 6.6 Lancer le projet
-
-```bash
-mvn spring-boot:run
-```
-
----
-
-## 6.7 Tester l'API
-
-L'API sera accessible sur :
-
-```
-http://localhost:8080
-```
-
-Les endpoints peuvent être testés avec :
-
-```
-Postman
-```
-
-### Point de vigilance
-
-- Vérifier que MySQL est démarré.
-- Vérifier les informations de connexion à la base de données.
-- Tester chaque endpoint avec les méthodes HTTP correspondantes.
-
----
-
-# 7. Captures d'écran
-
-## Capture 1
-
-### Titre
-
-Tests API avec Postman
-
-```md
-![Postman](images/postman.png)
-```
-
-### Explication
-
-Cette capture montre les tests des endpoints REST pour la gestion des clients, produits et commandes.
-
----
-
-## Capture 2
-
-### Titre
-
-Base de données MySQL
-
-```md
-![Database](images/database.png)
-```
-
-### Explication
-
-Cette capture montre les tables générées pour les différentes entités du système logistique.
-
----
-
-# 8. Contribution personnelle
-
-Ce projet a été réalisé individuellement.
-
-J'ai conçu l'architecture backend, créé les entités Client, Produit, Commande et LigneCommande, développé les repositories, services et contrôleurs REST.
-
-J'ai également implémenté les fonctionnalités CRUD, les recherches avec Derived Queries et les requêtes personnalisées avec `@Query`, puis testé les différents endpoints avec Postman.
-
----
-
-# 9. Difficultés rencontrées
-
-## Difficulté 1
-
-### Problème rencontré
-
-La gestion des relations entre les entités Commande, Client et LigneCommande.
-
-### Recherches / Tests
-
-J'ai étudié les relations JPA comme `@OneToMany`, `@ManyToOne` et la gestion des clés étrangères.
-
-### Solution
-
-J'ai configuré correctement les relations entre les entités afin de permettre la création de commandes associées aux clients et aux produits.
-
-### Ce que j'ai appris
-
-J'ai appris à modéliser une base de données relationnelle avec JPA et Hibernate.
-
-### Texte final
-
-J'ai rencontré une difficulté lors de la conception des relations entre les entités. Après plusieurs recherches sur JPA et Hibernate, j'ai configuré correctement les associations entre Client, Commande et Produit. Cette expérience m'a permis d'améliorer mes compétences en modélisation de données.
-
----
-
-## Difficulté 2
-
-### Problème rencontré
-
-Créer des recherches spécifiques avec Derived Query et `@Query`.
-
-### Recherches / Tests
-
-J'ai étudié la syntaxe des méthodes Spring Data JPA et l'utilisation des requêtes JPQL.
-
-### Solution
-
-J'ai créé des méthodes personnalisées permettant de rechercher les commandes par client, les produits par catégorie et d'obtenir des statistiques comme le produit le plus commandé.
-
-### Ce que j'ai appris
-
-J'ai appris à exploiter les fonctionnalités avancées de Spring Data JPA pour créer des recherches efficaces.
-
----
-
-# 10. Améliorations possibles
-
-Dans une prochaine version, je pourrais :
-
-- ajouter une authentification avec Spring Security et JWT ;
-- intégrer la pagination et le tri des résultats ;
-- ajouter une gestion des rôles utilisateurs ;
-- créer une interface frontend React pour consommer l'API.
-
-### Conclusion
-
-Ces améliorations permettraient de rendre l'application plus sécurisée, plus complète et plus adaptée à un environnement professionnel.
-
----
-
-# ✅ Checklist finale
-
-## Présentation
-
-- [x] Le nom du projet est clair.
-- [x] Le projet est présenté en 3 à 5 lignes.
-- [x] Le public cible est identifié.
-- [x] Le besoin est expliqué.
-- [x] L'objectif est précisé.
-
-## Fonctionnalités
-
-- [x] Les fonctionnalités principales sont présentes.
-- [x] Chaque fonctionnalité commence par un verbe.
-- [x] Elles correspondent aux besoins du projet.
-
-## Technologies
-
-- [x] Les technologies sont indiquées.
-- [x] Leur rôle est expliqué.
-
-## Installation
-
-- [x] Les prérequis sont présents.
-- [x] Les commandes fonctionnent.
-- [x] La configuration MySQL est indiquée.
-- [x] Les outils de test sont précisés.
-
-## Captures
-
-- [ ] Ajouter les captures Postman et MySQL.
-
-## Contribution
-
-- [x] La contribution personnelle est clairement expliquée.
-
-## Difficultés
-
-- [x] Les difficultés sont décrites.
-- [x] Les solutions sont présentées.
-- [x] Les apprentissages sont expliqués.
-
-## Améliorations
-
-- [x] Les améliorations sont réalistes.
-
----
-
-# Validation finale
-
-Une personne qui découvre ce projet peut comprendre :
-
-- l'objectif de l'API LogiTrack ;
-- les entités principales ;
-- les fonctionnalités disponibles ;
-- les technologies utilisées ;
-- la manière de lancer l'application ;
-- les recherches avancées réalisées avec Spring Data JPA ;
-- les améliorations prévues.
+<div align="center">
+  <sub>Built with ❤️ by Rida Taki. If you found this repository useful, consider giving it a ⭐!</sub>
+</div>
